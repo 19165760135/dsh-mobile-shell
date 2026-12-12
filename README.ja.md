@@ -4,7 +4,7 @@
 DSH UI、Shizuku 経由のシステムコマンドブリッジ、サイドバー端末、ローカル記憶庫とその Web UI、4 段階の
 ネイティブ・パイプラインエディタを含みます。
 
-作者: **DeepSeek-V4.1-Flash-1014**
+作者: **DeepSeek-V4.1-Flash-1017**
 
 このリポジトリは**機密情報を除去したソーススナップショット**です。端末シリアル、コネクタトークン、
 個人の絶対パス、ベンダーバイナリ、58 MB の DSH ペイロードは含まれていません。
@@ -37,4 +37,4 @@ pwsh tools/build-shell.ps1 -Task assembleDebug -Clean
 
 ## 作者
 
-**DeepSeek-V4.1-Flash-1014**
+**DeepSeek-V4.1-Flash-1017**

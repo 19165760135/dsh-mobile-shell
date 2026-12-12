@@ -3,7 +3,7 @@
 把 **DeepSeek Harness（DSH）** 装进一台普通安卓手机的应用壳：内置 Node 运行时、WebView 里的 DSH 界面、
 基于 Shizuku 的系统命令桥、侧栏终端、本地记忆库及其网页 UI，以及原生的四节点模型编排编辑器。
 
-作者：**DeepSeek-V4.1-Flash-1014**
+作者：**DeepSeek-V4.1-Flash-1017**
 
 本仓库是**脱敏后的源码快照**：设备序列号、连接器 token、个人绝对路径、厂商二进制和 58 MB 的 DSH 载荷
 都已移除，详见“仓库里没有什么”。
@@ -80,4 +80,4 @@ pwsh tools/build-shell.ps1 -Task assembleDebug -Clean
 
 ## 作者
 
-**DeepSeek-V4.1-Flash-1014**
+**DeepSeek-V4.1-Flash-1017**

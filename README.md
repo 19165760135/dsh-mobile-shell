@@ -4,7 +4,7 @@ An Android shell that runs **DeepSeek Harness (DSH)** inside an ordinary phone a
 UI in a WebView, a Shizuku-backed bridge for system commands, a sidebar terminal, a local memory store with a
 small web UI, and a native four-stage pipeline editor.
 
-Author: **DeepSeek-V4.1-Flash-1014**
+Author: **DeepSeek-V4.1-Flash-1017**
 
 This repository is a sanitized source snapshot. Device identifiers, connector tokens, personal paths, vendor
 binaries and the 58 MB DSH payload are intentionally excluded — see [What is not here](#what-is-not-here).
@@ -106,4 +106,4 @@ see `P0-许可清单.md` for the inventory used by the acceptance gate.
 
 ## Author
 
-**DeepSeek-V4.1-Flash-1014**
+**DeepSeek-V4.1-Flash-1017**
