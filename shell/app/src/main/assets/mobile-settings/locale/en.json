@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Phone shell",
+    "description": "Restart the node host, request Shizuku authorization, and see which permission tier the shell is running under."
+  }
+}

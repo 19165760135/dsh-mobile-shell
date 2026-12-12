@@ -1,0 +1,10 @@
+# Multi-step as a per-model sub-option. OFF by default: with `enabled: false` the plan_run card never appears,
+# and `models` narrows it further to the listed model ids, so other models of the same provider are unaffected.
+- insert:
+    - id: dsh-plan
+      name: '@local/dsh-plan'
+      config:
+        multistep:
+          enabled: false
+          models: []
+          endpoint: http://127.0.0.1:8797/plan

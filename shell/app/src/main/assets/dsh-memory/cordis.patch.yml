@@ -1,0 +1,11 @@
+# Where the memory lives: under DSH_HOME, i.e. the shell's own private directory. No bridge is involved -- the
+# node host can read and write its own files, so memory needs no privileged path and no credential.
+- insert:
+    - id: dsh-memory
+      name: '@local/dsh-memory'
+      config:
+        memory:
+          scope: default
+          order: 520
+          maxProfileChars: 12000
+          storeDir: ''

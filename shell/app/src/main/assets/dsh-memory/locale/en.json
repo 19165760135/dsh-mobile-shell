@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Memory",
+    "description": "Long-term memory kept under the shell's own private directory: keyword-first recall with one-hop graph diffusion, links between memories, write-then-rename hand-off, and a user profile injected into the prompt."
+  }
+}

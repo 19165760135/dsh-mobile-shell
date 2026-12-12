@@ -1,0 +1,16 @@
+{
+  "name": "@local/dsh-memory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Memory: keyword-first recall with graph diffusion, atomic on-disk hand-off, and a user.md profile injected into the prompt.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}

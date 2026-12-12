@@ -1,0 +1,6 @@
+# The shell settings page and the model-role assignment block. Both live in the client half; this row exists so
+# the bundle is loaded and its ./client artifact is served to the page.
+- insert:
+    - id: mobile-settings
+      name: '@local/dsh-mobile-settings'
+      config: {}

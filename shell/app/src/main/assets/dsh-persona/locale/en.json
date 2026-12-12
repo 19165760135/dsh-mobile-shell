@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Role card",
+    "description": "Keeps the active role card on the Android shell and injects it into every session's prompt, so the same persona applies wherever this profile runs."
+  }
+}

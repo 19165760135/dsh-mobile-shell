@@ -1,0 +1,37 @@
+#!/bin/sh
+# pre-commit -- refuse a commit that the project's own instrument run would fail.
+#
+# Why this exists (measured, and it happened more than once): derived artifacts slipped into the repo because
+# .gitignore lacked a line, and the guard that WOULD have caught it lives in tools/shell-tests.mjs -- but a
+# guard you must remember to run is memory, not a gate. This hook makes it mechanical.
+#
+# It runs the whole project instrument run (runtime hashes, the six module self-tests, and the tracked-size
+# guard). Slow by design is not the goal -- if it ever gets slow, trim the hook, do not delete it.
+#
+# ASCII ONLY (this is a text file run by git's own shell).
+
+set -e
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT"
+
+NODE="tools/node-win/node.exe"
+if [ ! -x "$NODE" ]; then
+  if command -v node >/dev/null 2>&1; then
+    NODE="node"
+  else
+    echo "pre-commit: no node found; cannot run the guard. Commit refused (install tools/node-win or put node on PATH)."
+    exit 1
+  fi
+fi
+
+if ! "$NODE" tools/shell-tests.mjs >/tmp/mobile-shell-precommit.log 2>&1; then
+  echo ""
+  echo "pre-commit: the project instrument run FAILED -- commit refused."
+  echo "  see: /tmp/mobile-shell-precommit.log"
+  echo "  run: $NODE tools/shell-tests.mjs"
+  echo ""
+  tail -n 12 /tmp/mobile-shell-precommit.log 2>/dev/null || true
+  exit 1
+fi
+
+exit 0

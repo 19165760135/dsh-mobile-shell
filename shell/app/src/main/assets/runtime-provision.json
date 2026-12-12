@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "comment": "Runtime fixtures the shell must own. NodeRuntime.ensure() installs every entry from the APK on each package update, so none of these can exist only as an adb-pushed leftover.",
+  "fixtures": [
+    {
+      "name": "bash",
+      "kind": "symlink",
+      "path": "bin/bash",
+      "target": "/system/bin/sh",
+      "why": "DSH's bash tool spawns `bash`; Android has no bash binary, and shipping GPL bash is not acceptable. A symlink resolves to the system mksh."
+    },
+    {
+      "name": "phone-memory",
+      "kind": "asset-dir",
+      "asset": "phone-memory",
+      "path": "dsh-home/phone-memory",
+      "exec": ["memory.sh", "start.sh"],
+      "why": "The memory store + its web UI. notes.jsonl is user data and is not in assets, so re-copying scripts keeps it."
+    },
+    {
+      "name": "rish",
+      "kind": "asset-dir",
+      "asset": "rish",
+      "path": "rish",
+      "perms": [
+        { "file": "rish_shizuku.dex", "readable": true, "writable": false, "executable": false },
+        { "file": "rish-env.sh", "readable": true }
+      ],
+      "why": "The terminal wrapper and Shizuku rish dex; app_process refuses a writable dex."
+    }
+  ]
+}

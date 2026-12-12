@@ -1,0 +1,10 @@
+#!/system/bin/sh
+# Terminal backend wrapper: run the shell as uid 2000 through Shizuku's rish loader.
+# No adb connection is involved. If Shizuku is missing/denied, fall back to the app-uid shell.
+export RISH_APPLICATION_ID=dsh.mobile
+/system/bin/app_process -Djava.class.path=/data/user/0/dsh.mobile/files/usr/rish/rish_shizuku.dex /system/bin --nice-name=rish rikka.shizuku.shell.ShizukuShellLoader
+rc=$?
+if [ "$rc" -ne 0 ]; then
+  exec /system/bin/sh
+fi
+exit 0

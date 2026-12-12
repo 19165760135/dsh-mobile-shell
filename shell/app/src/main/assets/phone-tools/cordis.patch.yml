@@ -1,0 +1,5 @@
+# Phone tools: the four tools the Android shell answers for.
+- insert:
+    - id: phone-tools
+      name: '@local/dsh-phone-tools'
+      config: {}

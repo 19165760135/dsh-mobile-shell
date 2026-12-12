@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Multi-step plan (per model)",
+    "description": "Runs a plan as independent steps against the plan endpoint. Offered as a sub-option of each model configuration: off by default, and when a model allowlist is given only those models ever see the tool, so other models of the same provider are unaffected."
+  }
+}

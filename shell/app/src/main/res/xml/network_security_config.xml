@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DSH Shell serves its UI from the local node host over plain HTTP on the loopback address, e.g. http://127.0.0.1:3080.
+
+  Measured 2026-12-09 on the Huawei P30 (Android 10): the WebView refused to load that page with
+  net::ERR_CLEARTEXT_NOT_PERMITTED, so the app showed nothing but an error page. The K80 (Android 15) happened to let it
+  through, which is exactly why this stayed hidden: a newer device was masking a defect that makes the shell unusable.
+
+  The permission is scoped to loopback only. The host never leaves this device, and no other cleartext traffic is allowed.
+  Keep this comment free of consecutive hyphens: XML forbids them, and a build fails with a resource compile error.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">::1</domain>
+    </domain-config>
+</network-security-config>

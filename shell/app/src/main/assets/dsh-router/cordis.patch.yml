@@ -1,0 +1,26 @@
+# Routing policy for the roles the settings page assigns models to. It carries providers and a per-role
+# preference order only; no credentials live here. A provider's key comes from the environment variable its own
+# entry names, so nothing secret is ever written into a profile.
+- insert:
+    - id: dsh-router
+      name: '@local/dsh-router'
+      config:
+        routing:
+          attempts: 3
+          timeoutMs: 30000
+          providers:
+            - name: siliconflow
+              endpoint: https://api.siliconflow.cn/v1
+              keyEnv: SILICONFLOW_API_KEY
+            - name: zhipu
+              endpoint: https://open.bigmodel.cn/api/paas/v4
+              keyEnv: ZHIPU_API_KEY
+          roles:
+            json:
+              prefer: [zhipu, siliconflow]
+            plan:
+              prefer: [siliconflow, zhipu]
+            long:
+              prefer: [siliconflow]
+            review:
+              prefer: [siliconflow, zhipu]

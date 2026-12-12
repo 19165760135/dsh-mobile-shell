@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Multi-step plan">
+  <!-- Original artwork for this bundle. Three stepping stones and an arrow: independent steps, in order. -->
+  <circle cx="14" cy="44" r="5" fill="none" stroke="currentColor" stroke-width="3.5"/>
+  <circle cx="32" cy="30" r="5" fill="none" stroke="currentColor" stroke-width="3.5"/>
+  <circle cx="50" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="3.5"/>
+  <path d="M19 40l8-6M37 26l8-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+</svg>

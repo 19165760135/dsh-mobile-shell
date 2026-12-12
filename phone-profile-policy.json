@@ -1,0 +1,32 @@
+{
+  "comment": "手机的 profile 策略：唯一事实源。make-dsh-embed 从这里生成 cordis.patch.yml；shell-tests 从这里推导预期；文档引用这里。",
+  "rows": [
+    {
+      "id": "ui-settings-account",
+      "disabled": true,
+      "reason": "登录 / 意见反馈需要 DSH 账号，手机壳没有账号",
+      "since": "2026-12-07"
+    },
+    {
+      "id": "ui-account-notifications",
+      "disabled": true,
+      "reason": "账号通知 UI，且其客户端清单 inject 已禁用的 ui-settings-account；启用会留悬空依赖",
+      "since": "2026-12-07"
+    },
+    {
+      "id": "ui-sidebar-terminal",
+      "disabled": false,
+      "reason": "2026-12-09 用户要求恢复；node-pty 与终端输入串行化补丁已修好并真机验证",
+      "since": "2026-12-09"
+    }
+  ],
+  "configRows": [
+    {
+      "id": "permission",
+      "reason": "no workspace-write sandbox backend on the phone; Creator mode needs a working bash, so default to full access",
+      "config": {
+        "defaultPreset": "danger-full-access"
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+# mobile-shell -- what belongs in the project's own git repo, and what does not.
+#
+# Rule of thumb (measured cost): everything ignored below is either GB-scale, or byte-for-byte REBUILDABLE
+# from scripts + vendor/*.deb (verified: the runtime rebuilds with identical hashes after deleting all
+# intermediates). So the repo keeps scripts, docs, source and MANIFESTS -- not the blobs.
+#
+# This list was wrong three times in one day (Gradle distribution 66 MB, libnode.so 44 MB, and a duplicate
+# entry that silently dropped logs/). That is why tools/shell-tests.mjs also asserts the invariant directly:
+# "git tracks no file larger than 1 MB", so a future mistake in this file gets caught by the gate, not by memory.
+
+# ------------------------------------------------------------------ toolchain (install-toolchain.ps1 rebuilds it)
+tools/gradle-*/
+tools/jdk-*/
+tools/android-sdk/
+tools/PortableGit/
+tools/node-win/
+tools/_*/
+tools/*.7z.exe
+tools/*.zip
+tools/*.exe
+tools/*.deb
+
+# ------------------------------------------------------------------ downloadeds and third-party sources
+vendor/*.deb
+vendor/*.zip
+vendor/*.tar
+vendor/*.tar.gz
+vendor/*.tar.xz
+vendor/*.7z.exe
+vendor/platform-tools/
+vendor/nodejs-lts-24.23.0/
+vendor/node-libs/
+# Any vendor scratch/derived DIRECTORY, by pattern rather than by name. Twice now a new one (dsh-payload, then
+# _addon-src) slipped in because this list enumerated names instead of stating the rule. Files beginning with _
+# are covered separately, two lines below.
+vendor/_*/
+vendor/tools/
+vendor/chat-demo/
+# The extracted DSH payload: 26,287 files / 254 MB. It is re-creatable with tools/extract-asar.mjs, and it was
+# committed by accident once (26,023 tracked files) because this line was missing. See shell-tests.mjs, whose
+# guard now bounds the TOTAL tracked bytes and file count, not just each file's size.
+vendor/dsh-payload/
+vendor/_openssl.cnf
+vendor/_phone-smoke.cjs
+
+# ------------------------------------------------------------------ generated into the source tree
+# both are copies of runtime/arm64-v8a, produced by the Gradle syncRuntime task
+shell/app/src/main/jniLibs/
+shell/app/src/main/assets/runtime/
+# static copy of the MIT front end's dist/, produced by tools/build-frontend.ps1
+shell/app/src/main/assets/web/
+# the DSH embed, packed by tools/pack-dsh-embed.ps1 (one zip, ~190 MB raw); comes from build/dsh-embed
+shell/app/src/main/assets/dsh-embed.zip
+
+# ------------------------------------------------------------------ build outputs and runtime (rebuildable)
+runtime/
+runtime-manifest.json
+runtime-patched-manifest.json
+# The root build/ dir holds derived artifacts (build/dsh-embed: 19979 files / 189.7 MB). Missing this line let
+# 19737 files into a commit -- and the guard in tools/shell-tests.mjs, which WOULD have caught it, was not run
+# before committing. A .githooks/pre-commit hook now runs that guard so the check cannot be skipped by habit.
+build/
+shell/build/
+shell/app/build/
+shell/.gradle/
+shell/local.properties
+*.apk
+*.idsig
+
+# ------------------------------------------------------------------ evidence (transcripts and screenshots), not source
+logs/
+# Release artifacts are rebuildable and ~95 MB each: reproducible-build outputs stay out of the repo.
+release/*.apk
+release/last-release.json

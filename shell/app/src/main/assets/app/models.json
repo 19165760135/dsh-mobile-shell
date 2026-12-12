@@ -1,0 +1,66 @@
+{
+  "_schema": "model registry v1 -- one entry per MODEL, not per provider. The multiStep sub-option lives HERE, on the model, which is what makes 'turning it on for one model never changes a sibling model' true by construction.",
+  "_note": "Keys stay out of this file: credentials are referenced by name and resolved at runtime (env or the app's keystore), never stored in the registry.",
+  "providers": {
+    "deepseek-account": {
+      "baseUrl": "https://api.deepseek.com/v1",
+      "keyRef": "DEEPSEEK_ACCOUNT_KEY",
+      "fallback": ["deepseek-secondary", "direct"],
+      "note": "primary account route; reasoningEffort is a per-model field, not a provider field"
+    },
+    "deepseek-secondary": {
+      "baseUrl": "https://api.deepseek.com/v1",
+      "keyRef": "DEEPSEEK_SECONDARY_KEY",
+      "fallback": ["direct"],
+      "note": "second key/account for the same upstream"
+    },
+    "free-relay": {
+      "baseUrl": "https://relay.example.invalid/v1",
+      "keyRef": null,
+      "fallback": ["direct"],
+      "note": "keyless relays are treated as untrusted data sources; they may be probed but never carry private payloads"
+    }
+  },
+  "models": [
+    {
+      "id": "deepseek-account:deepseek-v4-pro",
+      "provider": "deepseek-account",
+      "model": "deepseek-v4-pro",
+      "reasoningEffort": "max",
+      "multiStep": {
+        "enabled": false,
+        "tier": "low",
+        "maxSteps": 40,
+        "noAccumulation": true,
+        "trace": "run-code",
+        "onFailure": "single"
+      }
+    },
+    {
+      "id": "deepseek-account:deepseek-flash",
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "multiStep": { "enabled": false }
+    },
+    {
+      "id": "deepseek-secondary:deepseek-v4-pro",
+      "provider": "deepseek-secondary",
+      "model": "deepseek-v4-pro",
+      "multiStep": {
+        "enabled": true,
+        "tier": "low",
+        "maxSteps": 12,
+        "noAccumulation": true,
+        "trace": "run-code",
+        "onFailure": "single"
+      }
+    },
+    {
+      "id": "free-relay:some-free-model",
+      "provider": "free-relay",
+      "model": "some-free-model",
+      "multiStep": { "enabled": false },
+      "trust": "public-only"
+    }
+  ]
+}

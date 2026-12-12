@@ -1,0 +1,10 @@
+# The active role card lives on the shell's settings file (files/usr/mobile-settings.json) under `persona`, so it
+# is one value the phone owns and this host process reads. Nothing secret: a persona is text meant to be shown.
+- insert:
+    - id: dsh-persona
+      name: '@local/dsh-persona'
+      config:
+        persona:
+          order: 500
+          maxChars: 4000
+          bridge: ''

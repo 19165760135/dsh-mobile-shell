@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone Memory</title>
+<style>
+  :root {
+    --bg: #0b1017;
+    --panel: #121a24;
+    --panel-2: #0f1620;
+    --line: #22303f;
+    --txt: #e8eef5;
+    --dim: #8b98a8;
+    --accent: #7ee787;
+    --accent-2: #58a6ff;
+    --mark: #f2cc60;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(900px 420px at 15% -8%, rgba(88, 166, 255, .16), transparent 60%),
+      radial-gradient(700px 360px at 100% 0%, rgba(126, 231, 135, .08), transparent 55%),
+      var(--bg);
+    color: var(--txt);
+    font: 15px/1.65 "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 28px 18px 56px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  h1 { margin: 0; font-size: 24px; letter-spacing: .3px; }
+  h1 .dot { color: var(--accent); }
+  .sub { margin: 6px 0 0; color: var(--dim); font-size: 12.5px; word-break: break-all; }
+  .badge {
+    flex: none; font-size: 11.5px; color: var(--accent);
+    border: 1px solid rgba(126, 231, 135, .35); background: rgba(126, 231, 135, .08);
+    border-radius: 999px; padding: 3px 10px; margin-top: 4px;
+  }
+  .search {
+    margin: 22px 0 14px; position: relative;
+  }
+  .search svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); opacity: .55; }
+  #q {
+    width: 100%; padding: 14px 44px 14px 44px; font-size: 15px; color: var(--txt);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 13px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  #q::placeholder { color: #64707f; }
+  #q:focus { border-color: rgba(88, 166, 255, .65); box-shadow: 0 0 0 3px rgba(88, 166, 255, .14); }
+  #clear {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border: 0; border-radius: 8px; cursor: pointer;
+    background: transparent; color: var(--dim); font-size: 17px; line-height: 1; display: none;
+  }
+  #clear:hover { background: var(--panel-2); color: var(--txt); }
+  .stats { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 10px; color: var(--dim); font-size: 12.5px; }
+  .stats b { color: var(--txt); font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  li {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line); border-radius: 13px; padding: 14px 16px;
+  }
+  .form { display: flex; gap: 8px; margin: 0 0 16px; }
+  .form input {
+    flex: 1; padding: 12px 14px; font-size: 14px; color: var(--txt);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 11px; outline: none;
+  }
+  .form input:focus { border-color: rgba(88, 166, 255, .65); }
+  .form button, .ops button {
+    border: 1px solid var(--line); background: var(--panel); color: var(--txt);
+    border-radius: 10px; padding: 0 14px; font-size: 13px; cursor: pointer;
+  }
+  .form button { background: rgba(126, 231, 135, .12); border-color: rgba(126, 231, 135, .4); color: var(--accent); }
+  .ops { display: flex; gap: 8px; margin-top: 9px; }
+  .ops button { padding: 5px 10px; font-size: 12px; }
+  .ops button.del { color: #ff7b72; border-color: rgba(255, 123, 114, .35); }
+  li .meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--dim); font-size: 11.5px; margin-bottom: 5px; }
+  li .meta time { font-variant-numeric: tabular-nums; }
+  li .id { color: #5d6b7a; font-size: 11px; }
+  li p { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  mark { background: rgba(242, 204, 96, .22); color: var(--mark); border-radius: 3px; padding: 0 2px; }
+  .empty {
+    border: 1px dashed var(--line); border-radius: 13px; padding: 46px 20px;
+    text-align: center; color: var(--dim);
+  }
+  .empty strong { display: block; color: var(--txt); margin-bottom: 6px; }
+  footer { margin-top: 28px; text-align: center; color: #5d6b7a; font-size: 11.5px; }
+  .err { color: #ff7b72; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Phone Memory<span class="dot">.</span></h1>
+      <p class="sub">JSONL · phone-memory/notes.jsonl</p>
+    </div>
+    <span class="badge">127.0.0.1:8899</span>
+  </header>
+
+  <div class="search">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="q" type="search" placeholder="按关键词过滤记忆…" autocomplete="off" spellcheck="false">
+    <button id="clear" title="清空">×</button>
+  </div>
+
+  <div class="stats">
+    <span id="stats">加载中…</span>
+    <span id="hint">输入即过滤</span>
+  </div>
+
+  <form class="form" id="addForm">
+    <input id="newText" placeholder="写一条新记忆…" autocomplete="off">
+    <button type="submit">添加</button>
+  </form>
+
+  <ul id="list"></ul>
+
+  <footer>phone-memory · 本地 JSONL 记忆库 · 可增删改查</footer>
+</div>
+
+<script>
+  const listEl = document.getElementById('list');
+  const statsEl = document.getElementById('stats');
+  const input = document.getElementById('q');
+  const clearBtn = document.getElementById('clear');
+  const addForm = document.getElementById('addForm');
+  const newText = document.getElementById('newText');
+  let all = [];
+  let error = null;
+
+  const pad = (n) => String(n).padStart(2, '0');
+  function when(ts) {
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return ts || '未知时间';
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function markup(text, q) {
+    if (!q) return esc(text);
+    const t = text.toLowerCase();
+    const needle = q.toLowerCase();
+    let out = '', i = 0;
+    for (;;) {
+      const j = t.indexOf(needle, i);
+      if (j === -1) { out += esc(text.slice(i)); break; }
+      out += esc(text.slice(i, j)) + '<mark>' + esc(text.slice(j, j + needle.length)) + '</mark>';
+      i = j + needle.length;
+    }
+    return out;
+  }
+
+  function render() {
+    const q = input.value.trim();
+    clearBtn.style.display = q ? 'block' : 'none';
+    if (error) {
+      statsEl.innerHTML = '<span class="err">' + esc(error) + '</span>';
+      listEl.innerHTML = '';
+      return;
+    }
+    const hits = q ? all.filter((n) => n.text.toLowerCase().includes(q.toLowerCase())) : all;
+    statsEl.innerHTML = q
+      ? `命中 <b>${hits.length}</b> / 共 <b>${all.length}</b> 条`
+      : `共 <b>${all.length}</b> 条记忆`;
+    if (!hits.length) {
+      listEl.innerHTML = '<li class="empty"><strong>' + (all.length ? '没有匹配的记忆' : '记忆库还是空的') + '</strong>' +
+        (all.length ? '换个关键词试试' : '在上面写第一条，或运行 memory.sh add "..."') + '</li>';
+      return;
+    }
+    listEl.innerHTML = hits.map((n) => `
+      <li>
+        <div class="meta"><time>${esc(when(n.ts))}</time><span class="id">${esc(n.id)}</span></div>
+        <p>${markup(n.text, q)}</p>
+        <div class="ops">
+          <button type="button" data-edit="${esc(n.id)}">编辑</button>
+          <button type="button" class="del" data-del="${esc(n.id)}">删除</button>
+        </div>
+      </li>`).join('');
+  }
+
+  async function load() {
+    try {
+      const r = await fetch('/api/notes', { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      all = Array.isArray(data.notes) ? data.notes : [];
+      error = null;
+    } catch (e) {
+      error = '加载失败：' + e.message;
+    }
+    render();
+  }
+
+  async function mutate(url, opts) {
+    const r = await fetch(url, { ...opts, headers: { 'content-type': 'application/json' } });
+    if (!r.ok) {
+      let msg = 'HTTP ' + r.status;
+      try { const j = await r.json(); if (j.error) msg = j.error; } catch {}
+      throw new Error(msg);
+    }
+    await load();
+  }
+
+  addForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = newText.value.trim();
+    if (!text) return;
+    try {
+      await mutate('/api/notes', { method: 'POST', body: JSON.stringify({ text }) });
+      newText.value = '';
+      newText.focus();
+    } catch (err) {
+      alert('添加失败：' + err.message);
+    }
+  });
+
+  listEl.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const id = btn.dataset.edit || btn.dataset.del;
+    if (!id) return;
+    const note = all.find((n) => n.id === id);
+    if (btn.dataset.edit) {
+      const text = prompt('修改这条记忆：', note ? note.text : '');
+      if (text === null) return;
+      if (!text.trim()) return;
+      try {
+        await mutate('/api/notes?id=' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify({ text }) });
+      } catch (err) {
+        alert('修改失败：' + err.message);
+      }
+      return;
+    }
+    if (!confirm('删除这条记忆？')) return;
+    try {
+      await mutate('/api/notes?id=' + encodeURIComponent(id), { method: 'DELETE' });
+    } catch (err) {
+      alert('删除失败：' + err.message);
+    }
+  });
+
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; render(); } });
+  clearBtn.addEventListener('click', () => { input.value = ''; input.focus(); render(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+  });
+
+  load();
+
+</script>
+</body>
+</html>

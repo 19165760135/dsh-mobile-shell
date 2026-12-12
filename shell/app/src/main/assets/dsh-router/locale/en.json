@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Model routing",
+    "description": "Decides which provider a role tries first and what to try next after a failure, and records each attempt on the shell's run trail. It carries no credentials: a provider's key is named as an environment variable, and calling a model stays with DSH."
+  }
+}

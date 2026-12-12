@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What this service is allowed to do, declared at the narrowest setting that still answers the question
+  "what is on screen".
+
+  canRetrieveWindowContent is the one thing it needs. canPerformGestures is deliberately ABSENT: without it the
+  service cannot tap, swipe or otherwise act on any other app, which is the boundary the user asked for when they
+  said they wanted the shell to be able to look at the phone, not to drive it. Absent is stronger than false-in-code
+  because an undeclared capability cannot be turned on by a later line of code that forgets this comment.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="300" />

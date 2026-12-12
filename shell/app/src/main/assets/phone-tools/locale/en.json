@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Phone tools",
+    "description": "Four tools that reach the Android shell behind this session: permission-tier status, notifications, shared-storage file reads, and screenshots. Each one reports which tier answered, and fails with one clear sentence when the shell's bridge is absent."
+  }
+}
