@@ -282,13 +282,13 @@ check('git 只跟踪少量小文件：>1 MB 的单件为 0，且**总字节 < 5 
   return names.length + ' tracked files, ' + (total / 1024).toFixed(0) + ' KB total'
 })
 
-check('★ 出厂 bundle 清单与《回来待办》里写的**数目与名字**一致 ✓（文档也会过期，所以它也被量 ✓）', () => {
+check('★ 出厂 bundle 清单与《PROJECT-FACTS》里写的**数目与名字**一致 ✓（文档也会过期，所以它也被量 ✓）', () => {
   // Written after a real miss: the checklist said "five" while the profile had six, because I typed the number from
   // memory. A document that promises what will be verified is part of the instrument, so it gets compared too.
   const embed = fs.readFileSync(path.join(ROOT, 'tools', 'make-dsh-embed.mjs'), 'utf8')
   const declared = [...embed.matchAll(/\{ dir: '[^']+', pkg: '([^']+)' \}/g)].map((m) => m[1])
   assert(declared.length >= 6, 'expected at least six local bundles, found ' + declared.length)
-  const docPath = path.join(ROOT, '回来待办（一次点完）.md')
+  const docPath = path.join(ROOT, 'PROJECT-FACTS.md')
   assert(fs.existsSync(docPath), 'the checklist is missing: without it the user has no ordered path')
   const doc = fs.readFileSync(docPath, 'utf8')
   // Either the full package name or its @local/ suffix. The checklist states `@local/*` once and then lists the
@@ -308,7 +308,7 @@ check('★ 文档里写的**路由条数**与 `PhoneBridge.kt` 一致 ✓（数�
   const claimed = (doc.match(/现有路由（(\d+) 条/) ?? [])[1]
   assert(claimed !== undefined, 'the recipe no longer states its route count in the expected form')
   assert(Number(claimed) === routes.length, 'the recipe says ' + claimed + ' routes while the shell declares ' + routes.length)
-  const list = fs.readFileSync(path.join(ROOT, '回来待办（一次点完）.md'), 'utf8')
+  const list = fs.readFileSync(path.join(ROOT, 'PROJECT-FACTS.md'), 'utf8')
   assert(list.includes('**' + routes.length + ' 个**端点'),
     'the checklist must state the current endpoint count (**' + routes.length + ' 个**) rather than a remembered one')
   return routes.length + ' routes, and both documents state that number'
@@ -483,7 +483,7 @@ check('★ 没有哪个启用的客户端插件还依赖着被禁用的那一个
   return scanned + ' client plugin(s) scanned; none injects one of the disabled ones'
 })
 
-check('★ 《回来待办》§8 里写的包哈希，就是**最新构建出来的那个包** ✓（文档也会过期，所以它被量）', () => {
+check('★ 《PROJECT-FACTS》§8 里写的包哈希，就是**最新构建出来的那个包** ✓（文档也会过期，所以它被量）', () => {
   // The handover section states "the package is <hash>". That sentence goes stale the moment another build runs, and a
   // stale handover is worse than none: the next reader would verify the wrong artifact. The hash is read from the
   // newest release record (where the build writes it), never hand-copied here.
@@ -509,7 +509,7 @@ check('★ 《回来待办》§8 里写的包哈希，就是**最新构建出来
   assert(/^[0-9a-f]{64}$/.test(full), 'the newest release record carries no 64-hex apk hash: ' + records[records.length - 1])
   const builtHash = full.slice(0, 16)
 
-  const doc = fs.readFileSync(path.join(ROOT, '回来待办（一次点完）.md'), 'utf8')
+  const doc = fs.readFileSync(path.join(ROOT, 'PROJECT-FACTS.md'), 'utf8')
   const section = doc.split('## 8.')[1] || ''
   assert(section.length > 200, 'the handover has no section 8, so it does not state the current package')
   const stated = (section.match(/`([0-9a-f]{16})`/) || [])[1]
@@ -636,11 +636,11 @@ check('★ 被跟踪的 json/yml/kt/mjs 一律**不带 BOM** ✓（只有含非 
   return files.length + ' json/yml/kt/mjs files scanned, none carrying a BOM'
 })
 
-check('★ 《回来待办》里每条命令都能照着跑 ✓（要跑的东西真的存在，而不是我手上的变量）', () => {
+check('★ 《PROJECT-FACTS》里每条命令都能照着跑 ✓（要跑的东西真的存在，而不是我手上的变量）', () => {
   // Measured: the checklist told the user to run `& $node ... -Phone`, and $node is a variable that only exists in
   // my own scripts -- a line that looks clear and breaks the moment anyone else copies it. The check is derivable:
   // every command line's executable must be a real file (or a bare shell name), so a placeholder cannot ship.
-  const doc = fs.readFileSync(path.join(ROOT, '回来待办（一次点完）.md'), 'utf8')
+  const doc = fs.readFileSync(path.join(ROOT, 'PROJECT-FACTS.md'), 'utf8')
   const cmds = doc.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('& ') || l.startsWith('powershell ') || l.startsWith('pwsh '))
   assert(cmds.length >= 3, 'expected at least three copy-pasteable commands in the checklist, found ' + cmds.length)
   const BARE = new Set(['powershell', 'pwsh', 'cmd'])
