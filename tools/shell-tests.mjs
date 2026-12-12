@@ -1,4 +1,4 @@
-/** shell-tests.mjs -- the mobile-shell project's OWN instrument run ("手机壳量具总跑" v1).
+/** shell-tests.mjs -- the mobile-shell project's OWN instrument run ("mobile-shell instrument run" v1).
  *
  *  Why it exists: this project lives OUTSIDE the DSH workspace, so the workspace's own instrument run
  *  (tools-selftest.mjs / regress.mjs / mirror parity) never sees it. It therefore needs its own gate.

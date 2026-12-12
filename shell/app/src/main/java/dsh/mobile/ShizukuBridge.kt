@@ -1,3 +1,7 @@
+/**
+ * ShizukuBridge.kt -- the privileged tier: user-authorized Shizuku binder calls for system commands and
+ * notifications. When Shizuku is absent or unauthorized, callers degrade to the app uid.
+ */
 package dsh.mobile
 
 import android.content.Context

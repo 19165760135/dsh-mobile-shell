@@ -1,17 +1,18 @@
-/** patch-prefix.mjs —— 把运行时刻里**写死的 Termux 前缀**就地改写成我们的包名前缀 ✓。
+/**
+ * patch-prefix.mjs -- rewrite the hard-coded Termux prefix inside the runtime binaries to this app's package prefix.
  *
- *  为什么必须做：真机实测 node **能执行** ✓（v24.23.0），但冒烟时它去读
- *    /data/data/com.termux/files/usr/etc/tls/… ⇒ Permission denied ✗（那是**别人的**数据目录 ✓，我们永远进不去 ✗）
- *  实测范围（2026-12-06）：node 里 13 条、libcrypto 13 条、libssl/libicudata/libicuuc/libz 各 1 条、
- *    libsqlite3/libcares 各 3 条；形态多为 ELF 的 **rpath/runpath** 串表 ✓ ⇒ 不改的话加载与配置都指错地方 ✗。
+ * Why it is required: on-device node executes (v24.23.0), but without this rewrite it looks for files such as
+ * /data/data/com.termux/files/usr/etc/tls/... -- another app's private directory, which is never readable.
+ * Measured on 2026-12-06: node 13 strings, libcrypto 13, libssl/libicudata/libicuuc/libz one each,
+ * libsqlite3/libcares three each; mostly ELF rpath/runpath tables.
  *
- *  为什么**等长**很关键：这些串住在**固定长度**的表里 ✓ ⇒ 长短一变就会错位 ✗。
- *    原前缀 `/data/data/com.termux` = **19 字符**（com.termux 恰好 10 ✓）
- *    新前缀 `/data/data/dsh.mobile`  = **19 字符**（用户 2026-12-06 据此改的包名 ✓）
- *    ⇒ **逐字节替换、零错位** ✓✓（这条是量出来的，不是猜的 ✓）
+ * Why length matters: those strings live in fixed-length tables, so a different length shifts everything after it.
+ *   old prefix `/data/data/com.termux` = 19 bytes
+ *   new prefix `/data/data/dsh.mobile` = 19 bytes
+ *   => byte-for-byte replacement with zero shift (measured, not assumed).
  *
- *  幂等：替换后再跑会报"没有可替换处" ✓（不重复改坏 ✓）。
- *  自测：在**临时副本**上做一次替换，断言"命中数归零、文件大小不变、替换后的字节完全一致" ✓（不靠眼睛 ✓）。
+ * Idempotent: a second run reports "nothing to replace".
+ * Self-test: replace on a temporary copy and assert zero hits, unchanged size, identical bytes (no eyeballing).
  */
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -80,7 +81,7 @@ if (process.argv.includes('--selftest')) {
   process.exit(pass === cases.length ? 0 : 1)
 }
 
-/* ── 正式：对 runtime 目录逐个替换 ✓ ── */
+/* Production pass: replace every file under runtime/. */
 const files = fs.readdirSync(DIR).filter((n) => !n.endsWith('.json'))
 console.log('  前缀替换：' + OLD + '  ⇒  ' + NEW + '（等长 ' + OLD.length + ' ✓）')
 const rows = []

@@ -1,3 +1,7 @@
+/**
+ * MainActivity.kt -- the WebView shell UI: exit confirmation, preview-notice dismissal, token-footer compaction,
+ * and the entry points to settings and the native pipeline editor.
+ */
 package dsh.mobile
 
 import android.app.Activity
@@ -322,7 +326,7 @@ class MainActivity : Activity() {
      *
      *   * close the preview-version notice automatically (it reappears after a storage clear because its ack lives
      *     in the profile patch, which is restored on every boot);
-     *   * compact the token footer from "11.5K tok·缓存命中97%" to "11.5K·97%" in portrait.
+     *   * compact the token footer from "11.5K tok·cache hit 97%" to "11.5K·97%" in portrait.
      *  Both are text/DOM level, so they survive DSH upgrades that keep the same wording. */
     /** DSH-ish native chrome: dark pill buttons instead of the platform's default raised light buttons. */
     private fun styleButton(b: Button) {

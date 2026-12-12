@@ -1,3 +1,7 @@
+/**
+ * PipelineActivity.kt -- native editor for the four-stage model pipeline (understand, plan, execute, answer).
+ * Nodes carry candidates, an admission probe and an explicit confirmation; edits clear the confirmation.
+ */
 package dsh.mobile
 
 import android.app.Activity

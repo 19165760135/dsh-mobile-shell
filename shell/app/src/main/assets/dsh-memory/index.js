@@ -122,7 +122,7 @@ export function search(items, links, query, opts = {}) {
   // Keyword channel, ranked per the measured rule: more matched tokens first, then importance, then recency.
   //
   // Matching is SUBSTRING containment on the joined text, not token equality. Measured twice: tokenising Chinese on
-  // non-CJK boundaries turns a whole clause into one token, so a query of 钥匙 can never equal 钥匙放在第二个抽屉,
+  // non-CJK boundaries turns a whole clause into one token, so a query of "key" can never equal "key in the second drawer",
   // and keyword recall silently found nothing -- it only appeared to work while the semantic channel was masking it.
   // The source study's own keyword channel uses containment (`contains(title, fragment, CASE_INSENSITIVE)`), which
   // is why this follows that rule rather than a word-boundary one.

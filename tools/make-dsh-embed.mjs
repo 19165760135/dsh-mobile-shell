@@ -320,7 +320,7 @@ fs.writeFileSync(path.join(ROOT, 'build', 'dsh-embed-at.txt'),
 // Measured: the inline copy that used to sit at this spot said "the three packages" while six ship, and told people
 // to start a laid-down profile with --from-default-profile web -- which regenerates the profile and silently drops
 // the hand-written bundle list. Two drifts in one file, and the file only existed inside the gitignored build dir,
-// so nothing could catch either. One author: P2-嵌入与垫片.md.
+// so nothing could catch either. One author: the embedding and shim design note (P2).
 const authoritativeReadme = path.join(ROOT, 'P2-嵌入与垫片.md')
 if (!fs.existsSync(authoritativeReadme)) {
   console.error('FATAL: the authoritative embed doc is missing: ' + authoritativeReadme)

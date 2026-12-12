@@ -1,3 +1,7 @@
+/**
+ * HostService.kt -- owns the DSH host lifecycle: the Node process, the loopback bridge, the shell panel, the
+ * memory UI, wake locks, boot autostart and the restart budget. The activity is UI-only on purpose.
+ */
 package dsh.mobile
 
 import android.app.ActivityManager

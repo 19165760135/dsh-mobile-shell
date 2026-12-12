@@ -1,3 +1,7 @@
+/**
+ * A11y.kt -- optional accessibility service used by phone-tools for UI observation.
+ * It reports only what the service can observe; it performs no privileged action by itself.
+ */
 package dsh.mobile
 
 import android.accessibilityservice.AccessibilityService

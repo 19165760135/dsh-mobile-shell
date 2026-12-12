@@ -1,11 +1,15 @@
-/** extract-deb.mjs —— 解 .deb 并取指定文件 ✓（可复现链路的唯一入口 ✓）。
- *  为什么单独抽出来：以前只有 `collect-node-libs.mjs` 会解 deb ✗ ⇒ `make-runtime.mjs` 依赖上次留下的**中间目录** ✗
- *  ⇒ 一旦那些目录被删，运行时**就重建不出来** ✗（那就谈不上"可复现" ✓）。
+/**
+ * extract-deb.mjs -- extract a .deb and pull specific files out of it (the single entry point of the reproducible chain).
  *
- *  实测过的三个坑（写进注释，免得下次再踩 ✗）：
- *   ① ar 归档开头有 **8 字节魔数** `!<arch>\n` ⇒ 必须跳过去（第一版当成成员头 ⇒ 0 个成员 ✗）；
- *   ② 本机 `tar` **调不动 xz** ✗（"unable to run program xz -d" ✓）⇒ 借本机 python 的 `lzma` ✓；
- *   ③ `.deb` 里的 `Filename` 可能带冒号（如 `openssl_1:3.6.5_...` ✓）⇒ Windows 文件名不许冒号 ⇒ 落盘前换 `_` ✓。
+ * Why it is separate: only collect-node-libs.mjs used to unpack debs, so make-runtime.mjs depended on whatever
+ * intermediate directories a previous run left behind. Delete them and the runtime could not be rebuilt at all.
+ *
+ * Three pitfalls measured and encoded here:
+ *   1. ar archives start with the 8-byte magic `!<arch>\n`; it must be skipped (the first version treated it as a
+ *      member header and found zero members);
+ *   2. the local tar could not drive xz ("unable to run program xz -d"), so the python lzma module is used;
+ *   3. a .deb's Filename may contain a colon (openssl_1:3.6.5_...), which Windows forbids in file names, so colons
+ *      become underscores before writing.
  */
 import cp from 'node:child_process'
 import fs from 'node:fs'
@@ -34,7 +38,7 @@ function arMembers(deb) {
   return out
 }
 
-/** 把一个 .deb 完整解到 destDir ✓（返回解出来的根目录 ✓） */
+/** Extract a whole .deb into destDir; returns the extracted root. */
 export function extractDeb(deb, destDir) {
   fs.mkdirSync(path.dirname(UNXZ), { recursive: true })
   if (!fs.existsSync(UNXZ)) {
@@ -70,7 +74,7 @@ export function extractDeb(deb, destDir) {
   return destDir
 }
 
-/** 在解出来的树里按 basename 找文件 ✓（返回首个命中 ✓） */
+/** Find a file by basename in the extracted tree; returns the first hit. */
 export function findIn(dir, basename) {
   let hit = null
   const walk = (d) => {
@@ -86,7 +90,7 @@ export function findIn(dir, basename) {
   return hit
 }
 
-/** 收集解出来的树里所有匹配的共享库 ✓（正则用于挑名字 ✓） */
+/** Collect every shared object in the extracted tree whose name matches the regex. */
 export function collectLibs(dir, re) {
   const out = []
   const walk = (d) => {
@@ -101,7 +105,7 @@ export function collectLibs(dir, re) {
 }
 
 if (path.basename(process.argv[1] ?? '') === 'extract-deb.mjs' && process.argv.includes('--selftest')) {
-  /* 自测：拿手上有的 .deb 真解一次，断言"能解出预期文件" ✓（不靠眼睛 ✓） */
+  /* Self-test: unpack a real .deb and assert the expected file appears (no eyeballing). */
   const deb = 'D:\\AI\\mobile-shell\\vendor\\zlib_1.4_aarch64.deb'
   const dest = 'D:\\AI\\mobile-shell\\vendor\\_selftest-extract'
   fs.rmSync(dest, { recursive: true, force: true })

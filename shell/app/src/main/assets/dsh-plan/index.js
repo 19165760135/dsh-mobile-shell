@@ -13,7 +13,7 @@
  *
  * The shape of `modelSelection` is NOT yet measured (the contract names the type but not its fields), so the
  * reader below is deliberately tolerant and the exact field is still marked as an open question in
- * P1-六项落点与决策表.md. Being tolerant here is honest; pretending to know the field would not be.
+ * P1 six-item decision table. Being tolerant here is honest; pretending to know the field would not be.
  *
  * Config (the row's `config` in the profile patch):
  *   { "multistep": { "enabled": false, "models": [], "endpoint": "http://127.0.0.1:8797/plan" } }

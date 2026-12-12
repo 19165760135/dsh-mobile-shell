@@ -1,3 +1,7 @@
+/**
+ * PhoneBridge.kt -- the loopback HTTP bridge that exposes Android capabilities to DSH plugins.
+ * One handler per route, a bounded worker pool, and a Shizuku-backed tier for shell-uid operations.
+ */
 package dsh.mobile
 
 import android.content.Context
@@ -567,7 +571,7 @@ class PhoneBridge(
     }
 
     /** Strip dumpsys' presentation wrapper. Measured on the device: values came back as
-     *  `String (“传送门”正在运行)` -- the dump wraps a CharSequence in a class name and parentheses, which is not
+     *  `String ("Portal is running")` -- the dump wraps a CharSequence in a class name and parentheses, which is not
      *  what a reader wants to see. */
     private fun unwrap(raw: String?): String? {
         var s = raw?.trim() ?: return null
