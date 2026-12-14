@@ -56,33 +56,64 @@ window.__ModuleLoader__.load({
       const [name, setName] = React.useState('')
       const [body, setBody] = React.useState('')
       const [tier, setTier] = React.useState('standard')
+      const [modelKey, setModelKey] = React.useState('')
+      const [models, setModels] = React.useState({})
+      const [def, setDef] = React.useState({ name: '', text: '', tier: 'standard' })
       const [note, setNote] = React.useState('')
       const [busy, setBusy] = React.useState(false)
+
+      const applyCard = (key, all, fallback) => {
+        const card = key && all[key] ? all[key] : fallback
+        setName(typeof card.name === 'string' ? card.name : '')
+        setBody(typeof card.text === 'string' ? card.text : '')
+        setTier(typeof card.tier === 'string' && card.tier ? card.tier : 'standard')
+      }
 
       const load = React.useCallback(async () => {
         setNote('读取中…')
         try {
           const s = await call('/phone/settings')
           const card = (s && s.persona) || {}
-          setName(typeof card.name === 'string' ? card.name : '')
-          setBody(typeof card.text === 'string' ? card.text : '')
-          setTier(typeof card.tier === 'string' && card.tier ? card.tier : 'standard')
-          setNote('已从手机外壳读取。')
+          const all = card.models && typeof card.models === 'object' ? card.models : {}
+          const fallback = {
+            name: typeof card.name === 'string' ? card.name : '',
+            text: typeof card.text === 'string' ? card.text : '',
+            tier: typeof card.tier === 'string' && card.tier ? card.tier : 'standard',
+          }
+          const keys = Object.keys(all)
+          const key = keys.length ? keys[0] : ''
+          setModels(all)
+          setDef(fallback)
+          setModelKey(key)
+          applyCard(key, all, fallback)
+          setNote(keys.length ? '已读取，共 ' + keys.length + ' 个按模型的卡。' : '已读取默认卡；还没有按模型的卡。')
         } catch (e) {
           setNote(String(e && e.message) + '（在电脑上打开时这是正常的：那边没有手机外壳。）')
         }
       }, [])
       React.useEffect(() => { load() }, [load])
 
+      const pickModel = (key) => {
+        setModelKey(key)
+        applyCard(key.trim(), models, def)
+      }
+
       const save = async () => {
         setBusy(true)
         setNote('保存中…')
         try {
-          // The tier rides along: the shell replaces the whole persona record, so saving the card without it would
-          // silently drop whatever tier was in force -- a save that quietly loses a setting is worse than a refusal.
-          const out = await call('/phone/settings', { method: 'POST', body: { persona: { name, text: body, tier } } })
+          const key = modelKey.trim()
+          const nextModels = { ...models }
+          if (key) nextModels[key] = { name, text: body, tier }
+          const persona = {
+            name: def.name, text: def.text, tier: def.tier, models: nextModels,
+          }
+          const out = await call('/phone/settings', { method: 'POST', body: { persona } })
           const saved = (out && out.persona) || {}
-          setNote('已保存到手机外壳：' + (saved.name || '(无名)') + ' · ' + String((saved.text || '').length) + ' 字 · 档位 ' + (saved.tier || tier))
+          setModels(nextModels)
+          setNote(key
+            ? '已保存模型 ' + key + ' 的卡：' + (name || '(无名)') + ' · ' + String(body.length) + ' 字'
+            : '已保存默认卡：' + (saved.name || '(无名)') + ' · ' + String((saved.text || '').length) + ' 字')
         } catch (e) {
           setNote('保存失败：' + String(e && e.message))
         } finally {
@@ -90,9 +121,25 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const modelOptions = Object.keys(models)
+
       return h('div', { className: 'dshp-wrap' }, [
         h(Styles, { key: 's' }),
-        h('div', { key: 'd', className: 'dshp-muted' }, '角色卡存在手机外壳上，并注入到每个会话的提示词里；在这儿改，各处都跟着变。'),
+        h('div', { key: 'd', className: 'dshp-muted' }, '角色卡按模型分开保存：不同模型对同一段提示词的反应不同。当前会话用哪个模型，就注入那张模型卡；没配的模型用默认卡。'),
+        h('div', { key: 'm', className: 'dshp-row' }, [
+          h('span', { key: 'ml', className: 'dshp-muted' }, '模型（provider/model）：'),
+          h('input', {
+            key: 'mi', className: 'dshp-input', value: modelKey,
+            placeholder: '例如 deepseek-official/deepseek-v4.1-flash；留空编辑默认卡',
+            onChange: (e) => pickModel(e.target.value),
+          }),
+        ]),
+        modelOptions.length ? h('div', { key: 'mo', className: 'dshp-row' }, [
+          h('span', { key: 'mol', className: 'dshp-muted' }, '已有：'),
+          ...modelOptions.map((k) => h('button', {
+            key: k, className: 'dshp-btn', disabled: busy, onClick: () => pickModel(k),
+          }, k)),
+        ]) : null,
         h('input', { key: 'n', className: 'dshp-input', value: name, placeholder: '卡片名字（例如 小肥鱼）', onChange: (e) => setName(e.target.value) }),
         h('textarea', { key: 't', className: 'dshp-area', value: body, placeholder: '人设正文：语气、边界、习惯……', onChange: (e) => setBody(e.target.value) }),
         h('div', { key: 'tr', className: 'dshp-row' }, [
@@ -105,7 +152,7 @@ window.__ModuleLoader__.load({
             onClick: () => setTier(k),
           }, tier === k ? '● ' + (k === 'fast' ? '快速' : k === 'standard' ? '标准' : '深入') : k === 'fast' ? '快速' : k === 'standard' ? '标准' : '深入')),
         ]),
-        h('div', { key: 'n2', className: 'dshp-muted' }, '档位只影响提示词里那段工作方式，不改变模型本身；换档后下一次装配即生效。'),
+        h('div', { key: 'n2', className: 'dshp-muted' }, '模型栏留空＝编辑默认卡；填了模型就只改那张模型卡。保存后下一次装配生效。'),
         h('div', { key: 'r', className: 'dshp-row' }, [
           h('button', { key: 'b', className: 'dshp-btn', disabled: busy, onClick: save }, '保存到手机外壳'),
           h('button', { key: 'l2', className: 'dshp-btn', disabled: busy, onClick: load }, '重新读取'),

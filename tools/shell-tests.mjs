@@ -1,4 +1,4 @@
-/** shell-tests.mjs -- the mobile-shell project's OWN instrument run ("mobile-shell instrument run" v1).
+/** shell-tests.mjs -- the mobile-shell project's OWN instrument run ("手机壳量具总跑" v1).
  *
  *  Why it exists: this project lives OUTSIDE the DSH workspace, so the workspace's own instrument run
  *  (tools-selftest.mjs / regress.mjs / mirror parity) never sees it. It therefore needs its own gate.
@@ -19,7 +19,7 @@ import path from 'node:path'
 
 const run = (exe, args, opts = {}) => cp.spawnSync(exe, args, { windowsHide: true, encoding: 'utf8', timeout: 900000, ...opts })
 const NODE = process.execPath
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = 'D:\\AI\\mobile-shell'
 const RUNTIME = path.join(ROOT, 'runtime', 'arm64-v8a')
 const MANIFEST_RAW = path.join(ROOT, 'runtime-manifest.json')
 const MANIFEST_PATCHED = path.join(ROOT, 'runtime-patched-manifest.json')
@@ -511,7 +511,7 @@ check('★ 《PROJECT-FACTS》§8 里写的包哈希，就是**最新构建出�
 
   const doc = fs.readFileSync(path.join(ROOT, 'PROJECT-FACTS.md'), 'utf8')
   const section = doc.split('## 8.')[1] || ''
-  assert(section.length > 200, 'the handover has no section 8, so it does not state the current package')
+  assert(section.length > 200, 'PROJECT-FACTS.md has no section 8, so it does not state the current package')
   const stated = (section.match(/`([0-9a-f]{16})`/) || [])[1]
   assert(stated, 'section 8 does not state a package hash')
   assert(stated === builtHash, 'section 8 says the package is ' + stated + ' but the newest build is ' + builtHash +
@@ -531,7 +531,7 @@ check('★ 出厂包里**每一件**的许可都是宽松许可，且没有任�
 
   // Permissive ids seen in the shipped tree, measured: MIT, Apache-2.0, ISC, BSD-2/3-Clause, Unlicense, CC0-1.0,
   // Python-2.0, BlueOak-1.0.0. Anything else fails until someone adds it here WITH a reason.
-  const ALLOWED = new Set(['MIT', 'Apache-2.0', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Unlicense', 'CC0-1.0', 'Python-2.0', 'BlueOak-1.0.0'])
+  const ALLOWED = new Set(['MIT', 'Apache-2.0', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Unlicense', 'CC0-1.0', 'Python-2.0', 'BlueOak-1.0.0', '0BSD'])
   const DENIED_HINTS = /GPL|AGPL|UNLICENSED|SEE LICENSE IN|NOASSERTION|Commons Clause/i
 
   const packages = []

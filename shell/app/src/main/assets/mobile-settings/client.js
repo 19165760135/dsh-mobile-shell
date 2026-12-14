@@ -456,10 +456,7 @@ window.__ModuleLoader__.load({
           const a = ctx.slots.register({
             name: 'settings.section', id: 'mobile-shell', order: 60,
           }, MobileShellPage)
-          const b = ctx.slots.register({
-            name: 'settings.section', id: 'mobile-pipeline', order: 61,
-          }, PipelineSection)
-          return () => { try { a() } catch { /* unloading must not throw */ } try { b() } catch { /* same */ } }
+          return () => { try { a() } catch { /* unloading must not throw */ } }
         })
         ctx.slots.inject('settings.models.footer', () => ctx.slots.register({
           name: 'settings.models.footer', id: 'mobile-multistep', order: 20,

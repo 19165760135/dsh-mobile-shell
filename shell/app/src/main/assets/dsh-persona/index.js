@@ -65,6 +65,27 @@ export function thinkingText(persona, tier) {
   return note + '\n' + guidance
 }
 
+/** The model a prompt is being assembled for, as a stable `provider/model` key.
+ *
+ *  `systemPrompt.section` receives the assembly context; its `modelSelection` is the same selection the agent loop
+ *  resolves before every step. Different models react to the same card differently, so the card is keyed by it.
+ */
+export function selectionKey(context) {
+  const s = context && (context.modelSelection || context.model)
+  if (!s) return ''
+  const provider = s.provider || s.providerId || s.route || ''
+  const model = s.model || s.modelId || ''
+  const key = (provider ? provider + '/' : '') + (model || '')
+  return key === '/' ? '' : key
+}
+
+/** Pick the model-specific card, falling back to the default card when that model has none. */
+export function cardFor(cache, context) {
+  const key = selectionKey(context)
+  if (key && cache && cache.cards && cache.cards[key]) return cache.cards[key]
+  return cache || {}
+}
+
 /** Read the card from the shell. Returns the card text, or a sentence explaining why there is none. */
 export async function fetchCard(bridge, maxChars, timeoutMs = 5000) {
   if (!bridge) return { text: EMPTY, source: 'no shell bridge in this process', tier: '' }
@@ -76,8 +97,20 @@ export async function fetchCard(bridge, maxChars, timeoutMs = 5000) {
     const name = card && typeof card.name === 'string' ? card.name : ''
     const textBody = card && typeof card.text === 'string' ? card.text : ''
     const tier = card && typeof card.tier === 'string' ? card.tier : ''
-    if (!textBody.trim()) return { text: EMPTY, source: 'the shell has no persona saved', tier }
-    return { text: clampCard((name ? '# ' + name + '\n' : '') + textBody, maxChars), source: 'shell settings', tier, name, raw: textBody }
+    const cards = {}
+    const models = card && card.models && typeof card.models === 'object' ? card.models : {}
+    for (const [key, value] of Object.entries(models)) {
+      if (!value || typeof value.text !== 'string' || !value.text.trim()) continue
+      const n = typeof value.name === 'string' ? value.name : ''
+      cards[key] = {
+        text: clampCard((n ? '# ' + n + '\n' : '') + value.text, maxChars),
+        tier: typeof value.tier === 'string' ? value.tier : '',
+        name: n,
+        raw: value.text,
+      }
+    }
+    if (!textBody.trim()) return { text: EMPTY, source: 'the shell has no persona saved', tier, cards }
+    return { text: clampCard((name ? '# ' + name + '\n' : '') + textBody, maxChars), source: 'shell settings', tier, name, raw: textBody, cards }
   } catch (error) {
     return { text: EMPTY, source: 'the shell bridge did not answer: ' + String(error && error.message), tier: '' }
   }
@@ -87,21 +120,21 @@ export const inject = ['tools', 'systemPrompt']
 
 export function apply(ctx, config) {
   const persona = readPersona(config)
-  const cache = { text: EMPTY, source: 'not read yet', tier: '', name: '', raw: '' }
+  const cache = { text: EMPTY, source: 'not read yet', tier: '', name: '', raw: '', cards: {} }
   const disposers = []
 
   // One section, registered once. Its text is a function, so it reflects whatever the cache holds at assembly time.
   disposers.push(ctx.systemPrompt.section({
     name: 'phone-persona',
     order: persona.order,
-    text: () => cache.text,
+    text: (context) => cardFor(cache, context).text,
   }))
   // A second, adjacent section for the thinking tier. Kept separate from the card on purpose: the card is who the
   // model is, the tier is how hard it should work, and mixing them would make either one harder to change alone.
   disposers.push(ctx.systemPrompt.section({
     name: 'phone-thinking',
     order: persona.order + 1,
-    text: () => thinkingText(persona, cache.tier),
+    text: (context) => thinkingText(persona, cardFor(cache, context).tier),
   }))
   // Keep the activation line's wording uniform with the other bundles: "activated" is the word the device gate
   // looks for, and it reads that word from THIS file. Measured: this line used to say "sections registered", which
@@ -157,6 +190,7 @@ export function apply(ctx, config) {
         cache.tier = r.tier || ''
         cache.name = r.name || ''
         cache.raw = r.raw || ''
+        cache.cards = r.cards || {}
         return { action, source: r.source, chars: r.text.length, text: r.text, tier: cache.tier || 'standard' }
       }
       if (action === 'set') {
@@ -171,7 +205,18 @@ export function apply(ctx, config) {
           throw new Error('persona set: tier must be one of ' + TIER_NAMES.join('/') + ', got "' + wanted + '"')
         }
         const tier = wanted || cache.tier || 'standard'
-        const payload = { persona: { name, text: clampCard(body, persona.maxChars), tier } }
+        // Preserve the per-model cards: this endpoint replaces the whole persona object, so a plain set would
+        // silently delete every model-specific card.
+        let existingModels = {}
+        try {
+          const curRes = await fetch(persona.bridge.replace(/\/+$/, '') + '/phone/settings', { signal: AbortSignal.timeout(5000) })
+          if (curRes.ok) {
+            const cur = await curRes.json()
+            const curPersona = cur && cur.persona
+            if (curPersona && curPersona.models && typeof curPersona.models === 'object') existingModels = curPersona.models
+          }
+        } catch { /* a failed read must not block saving the default card */ }
+        const payload = { persona: { name, text: clampCard(body, persona.maxChars), tier, models: existingModels } }
         let res
         try {
           res = await fetch(persona.bridge.replace(/\/+$/, '') + '/phone/settings', {
@@ -188,6 +233,7 @@ export function apply(ctx, config) {
         cache.tier = r.tier || tier
         cache.name = r.name || name
         cache.raw = r.raw || body
+        cache.cards = r.cards || {}
         return { action, source: cache.source, chars: cache.text.length, text: cache.text, tier: cache.tier }
       }
       throw new Error('persona needs an action: "show", "set" or "refresh"')

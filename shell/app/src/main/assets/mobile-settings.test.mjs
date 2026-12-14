@@ -66,18 +66,19 @@ await check('客户端半实例以包名交付工厂 ✓', async () => {
 })
 
 let mod = null
-await check('apply() 注册进**三个量出来的座位**，且 slot 名与键一致 ✓', async () => {
+await check('apply() 注册进**两个量出来的座位**，且 slot 名与键一致 ✓', async () => {
   mod = loaded.factory((n) => { if (n === 'react') return React; throw new Error('unexpected require: ' + n) })
   assert.deepEqual(mod.inject, ['slots'])
   const regs = []
   const ctx = { slots: { inject: (key, fn) => { assert.ok(key, 'inject needs a slot key'); fn() }, register: (def, Comp) => { regs.push({ def, Comp }); return () => {} } } }
   mod.apply(ctx)
-  // Two again -- but the second is not the removed role table: it is the per-model multi-step switch, which
-  // @local/dsh-plan actually consumes out of the shell's settings file. A seat is only justified by a consumer.
-  assert.equal(regs.length, 3, 'expected three registrations (shell page, pipeline page, model footer), got ' + regs.length)
+  // Two: the shell page, and the per-model multi-step switch that @local/dsh-plan consumes. The four-node
+  // pipeline page was removed because the native/UI editor is gone; its endpoints stay on the bridge for the
+  // AI relay. A seat is only justified by a consumer.
+  assert.equal(regs.length, 2, 'expected two registrations (shell page, model footer), got ' + regs.length)
   const byId = Object.fromEntries(regs.map((r) => [r.def.id, r]))
   assert.equal(byId['mobile-shell'].def.name, 'settings.section', 'a settings page must register into settings.section')
-  assert.equal(byId['mobile-pipeline'].def.name, 'settings.section', 'the four-node pipeline page must register into settings.section')
+  assert.equal(byId['mobile-pipeline'], undefined, 'the removed pipeline UI must not be registered any more')
   assert.equal(byId['mobile-multistep'].def.name, 'settings.models.footer', 'the multi-step switch belongs in the model settings footer')
   assert.equal(byId['mobile-model-roles'], undefined, 'the removed role table must not be registered any more')
   for (const r of regs) assert.equal(typeof r.Comp, 'function', r.def.id + ' must register a component')

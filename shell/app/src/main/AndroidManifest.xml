@@ -102,9 +102,5 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/a11y_service" />
         </service>
-        <activity
-            android:name=".PipelineActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.Material.NoActionBar" />
     </application>
 </manifest>

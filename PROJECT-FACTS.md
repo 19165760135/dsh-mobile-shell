@@ -1,32 +1,31 @@
-# Project facts (read by the instrument run, updated by hand)
+# 项目事实（由量具读取，手工更新）
 
-This file holds only facts that the tests measure; it is not a to-do list. The to-do list is
-`回来待办（一次点完）.md` (currently empty).
+本文件只放“会被测试量到的事实”，不放待办。待办见 `回来待办（一次点完）.md`（当前为空）。
 
-## 1. Shipped bundles (6)
+## 1. 出厂 bundle（6 个）
 
-The phone profile ships 6 `@local/*` bundles:
+手机 profile 随包携带 **6 个** `@local/*` bundle：
 
-- `@local/dsh-phone-tools`
-- `@local/dsh-plan`
-- `@local/dsh-mobile-settings`
-- `@local/dsh-router`
-- `@local/dsh-persona`
 - `@local/dsh-memory`
+- `@local/dsh-persona`
+- `@local/dsh-plan`
+- `@local/dsh-router`
+- `@local/dsh-phone-tools`
+- `@local/dsh-mobile-settings`
 
-## 2. Bridge endpoints (14)
+## 2. 桥端点（14 个）
 
-`PhoneBridge.kt` currently declares **14 个**端点.
+`PhoneBridge.kt` 当前路由 **14 个**端点。
 
-## 8. Deliverable
+## 8. 交付包
 
-Latest reproducible package: `91fd8d65f58a7ddf` (100,426,417 bytes), built twice from clean by
-`tools/release.ps1 -Twice` with byte-identical output.
+最新可复现包：`26301b39b17d4713`（100,446,333 字节 ✓），由 `tools/release.ps1 -Twice` 从零两次构建，
+逐字节相同。
 
-## 9. Copy-pasteable commands
+## 9. 可照着跑的命令
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/device-acceptance.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/release.ps1 -Twice
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-shell.ps1 -Task assembleDebug -Clean
+& D:\AI\mobile-shell\tools\node-win\node.exe D:\AI\mobile-shell\tools\shell-tests.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File D:\AI\mobile-shell\tools\device-acceptance.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File D:\AI\mobile-shell\tools\release.ps1 -Twice
 ```
